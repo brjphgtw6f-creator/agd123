@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AGD123 Admin Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#09090d;color:white;font-family:Arial}
+header{padding:22px 6%;background:#15151e;border-bottom:1px solid #292936;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:bold;color:#b276ff}
+a{color:#b98aff;text-decoration:none}
+main{max-width:1100px;margin:35px auto;padding:15px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:15px}
+.card,.user{background:#171720;border:1px solid #292936;border-radius:15px;padding:20px;margin-bottom:15px}
+.number{font-size:30px;font-weight:bold;color:#b276ff}
+.user{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+button{border:0;border-radius:8px;padding:11px 16px;color:white;cursor:pointer}
+.ban{background:#c83245}
+.unban{background:#278b59}
+.status{color:#ff7373}
+.active{color:#5bd99b}
+.logout{background:#963fff;padding:10px 15px;border-radius:8px}
+small{color:#aaa}
+@media(max-width:600px){header{padding:18px 4%}main{margin:15px auto}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">AGD123 ADMIN</div>
+<a class="logout" href="/admin-logout">Admin Logout</a>
+</header>
+
+<main>
+<h1>Dashboard</h1>
+<p>Verwaltung deiner Website</p>
+
+<div class="stats">
+<div class="card">
+<small>Benutzer insgesamt</small>
+<div class="number">{{ user_count }}</div>
+</div>
+
+<div class="card">
+<small>Gesperrte Benutzer</small>
+<div class="number">{{ banned_count }}</div>
+</div>
+
+<div class="card">
+<small>Beiträge insgesamt</small>
+<div class="number">{{ post_count }}</div>
+</div>
+</div>
+
+<h2>Benutzerverwaltung</h2>
+
+{% for person in users %}
+<div class="user">
+<div>
+<strong>@{{ person['username'] }}</strong><br>
+<small>ID: {{ person['id'] }}</small><br>
+
+{% if person['is_banned'] %}
+<span class="status">Gesperrt</span>
+{% else %}
+<span class="active">Aktiv</span>
+{% endif %}
+</div>
+
+<div>
+{% if person['is_admin'] %}
+<strong>ADMIN</strong>
+{% elif person['is_banned'] %}
+<form method="POST" action="/admin/unban/{{ person['id'] }}">
+<button class="unban">Entbannen</button>
+</form>
+{% else %}
+<form method="POST" action="/admin/ban/{{ person['id'] }}"
+onsubmit="return confirm('Benutzer wirklich bannen?')">
+<button class="ban">Bannen</button>
+</form>
+{% endif %}
+</div>
+</div>
+{% else %}
+<p>Noch keine Benutzer vorhanden.</p>
+{% endfor %}
+
+<h2>Beiträge</h2>
+
+{% for post in posts %}
+<div class="card">
+<strong>@{{ post['username'] }}</strong>
+<small>{{ post['created_at'] }}</small>
+<p>{{ post['content'] or '' }}</p>
+
+<form method="POST" action="/delete-post/{{ post['id'] }}"
+onsubmit="return confirm('Beitrag wirklich löschen?')">
+<button class="ban">Beitrag löschen</button>
+</form>
+</div>
+{% else %}
+<p>Keine Beiträge vorhanden.</p>
+{% endfor %}
+
+</main>
+</body>
+</html>
