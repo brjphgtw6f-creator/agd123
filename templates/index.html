@@ -4,29 +4,35 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>agd123</title>
+<title>AGD123</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#09090d;color:white;font-family:Arial}
-header{padding:22px 8%;border-bottom:1px solid #292936;display:flex;justify-content:space-between}
-.logo{font-size:30px;font-weight:9
-    00;color:#a970ff}
+header{padding:22px 8%;border-bottom:1px solid #292936;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:30px;font-weight:900;color:#a970ff}
 a{color:#b98aff;text-decoration:none}
 main{max-width:680px;margin:35px auto;padding:15px}
 .card,.post{background:#171720;padding:22px;border:1px solid #292936;border-radius:17px;margin-bottom:20px}
 textarea{width:100%;height:90px;background:#252530;color:white;border:0;border-radius:10px;padding:13px}
+input[type="text"]{width:100%;padding:12px;background:#252530;color:white;border:0;border-radius:10px}
 button{background:#963fff;color:white;border:0;padding:12px 22px;border-radius:10px;cursor:pointer;margin-top:12px}
+.delete{background:#c83245}
 .post img,.post video{width:100%;border-radius:12px;margin-top:12px}
 small{color:#aaa}
+.admin{color:#ffca55;font-weight:bold}
 </style>
 </head>
 <body>
 
 <header>
-<div class="logo">LEAKEN.</div>
+<div class="logo">AGD123.</div>
 <div>
 {% if user %}
-@{{ user }} · <a href="/logout">Logout</a>
+@{{ user }}
+{% if is_admin %}
+<span class="admin"> ADMIN</span>
+{% endif %}
+· <a href="/logout">Logout</a>
 {% else %}
 <a href="/login">Login</a> · <a href="/register">Registrieren</a>
 {% endif %}
@@ -60,6 +66,10 @@ small{color:#aaa}
 </strong>
 <small>{{ post['created_at'] }}</small>
 
+{% if user and is_admin %}
+<p class="admin">Admin Ansicht</p>
+{% endif %}
+
 <p>{{ post['content'] or '' }}</p>
 
 {% if post['filename'] %}
@@ -77,29 +87,41 @@ small{color:#aaa}
 {% else %}
 <p>❤️ {{ post['like_count'] }} Likes</p>
 {% endif %}
+
+{% if user and (is_admin or user == post['username']) %}
+<form action="/delete-post/{{ post['id'] }}" method="POST"
+onsubmit="return confirm('Beitrag wirklich löschen?')">
+<button class="delete" type="submit">Beitrag löschen</button>
+</form>
+{% endif %}
+
 <h3>Kommentare</h3>
 
 {% for comment in comments %}
-    {% if comment['post_id'] == post['id'] %}
-        <p>
-            <strong>@{{ comment['username'] }}</strong>
-            {{ comment['content'] }}
-        </p>
-    {% endif %}
+{% if comment['post_id'] == post['id'] %}
+<div>
+<strong>@{{ comment['username'] }}</strong>
+{{ comment['content'] }}
+
+{% if user and (is_admin or user == comment['username'] or user == post['username']) %}
+<form action="/delete-comment/{{ comment['id'] }}" method="POST"
+onsubmit="return confirm('Kommentar wirklich löschen?')">
+<button class="delete" type="submit">Kommentar löschen</button>
+</form>
+{% endif %}
+</div>
+{% endif %}
 {% endfor %}
 
 {% if user %}
 <form action="/comment/{{ post['id'] }}" method="POST">
-    <input
-        type="text"
-        name="content"
-        placeholder="Kommentar schreiben..."
-        maxlength="500"
-        required
-    >
-    <button type="submit">Kommentieren</button>
+<input type="text" name="content"
+placeholder="Kommentar schreiben..."
+maxlength="500" required>
+<button type="submit">Kommentieren</button>
 </form>
 {% endif %}
+
 </div>
 {% else %}
 <div class="card">Noch keine Beiträge vorhanden</div>

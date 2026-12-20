@@ -1,11 +1,11 @@
 
-
 import sqlite3
 
 def connect():
     db = sqlite3.connect("database.db")
     db.row_factory = sqlite3.Row
     return db
+
 
 def create_database():
     db = connect()
@@ -35,8 +35,19 @@ def create_database():
 
     if "profile_picture" not in columns:
         db.execute("""
+            ALTER TABLE users ADD COLUMN profile_picture TEXT
+        """)
+
+    if "is_admin" not in columns:
+        db.execute("""
             ALTER TABLE users
-            ADD COLUMN profile_picture TEXT
+            ADD COLUMN is_admin INTEGER NOT NULL DEFAULT 0
+        """)
+
+    if "is_banned" not in columns:
+        db.execute("""
+            ALTER TABLE users
+            ADD COLUMN is_banned INTEGER NOT NULL DEFAULT 0
         """)
 
     db.execute("""
@@ -51,5 +62,6 @@ def create_database():
 
     db.commit()
     db.close()
+
 
 create_database()
