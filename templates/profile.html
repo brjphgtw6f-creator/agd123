@@ -1,0 +1,95 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profil | AGD123</title>
+
+<style>
+* { box-sizing: border-box; }
+body {
+    background: #09090d;
+    color: white;
+    font-family: Arial;
+    margin: 0;
+    padding: 25px;
+}
+.profile { max-width: 650px; margin: auto; }
+.header {
+    background: #171720;
+    padding: 30px;
+    border-radius: 18px;
+    margin-top: 20px;
+}
+.avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #333;
+}
+.post {
+    background: #171720;
+    padding: 20px;
+    border-radius: 15px;
+    margin-top: 15px;
+}
+button {
+    background: #963fff;
+    color: white;
+    border: 0;
+    padding: 12px;
+    border-radius: 10px;
+    margin-top: 10px;
+}
+a { color: #b98aff; text-decoration: none; }
+</style>
+</head>
+
+<body>
+<div class="profile">
+
+<a href="/">← Zurück zu AGD123</a>
+
+<div class="header">
+
+{% if profile_user['profile_picture'] %}
+<img class="avatar"
+src="/uploads/{{ profile_user['profile_picture'] }}">
+{% else %}
+<div class="avatar"></div>
+{% endif %}
+
+<h1>{{ profile_user['username'] }}</h1>
+<p>{{ posts|length }} Beiträge</p>
+
+{% if user == profile_user['username'] %}
+<form method="POST" enctype="multipart/form-data">
+<input type="file" name="profile_picture"
+accept="image/png,image/jpeg,image/webp" required>
+<br>
+<button type="submit">Profilbild ändern</button>
+</form>
+{% endif %}
+
+</div>
+
+<h2>Beiträge</h2>
+
+{% for post in posts %}
+<div class="post">
+<p>{{ post['content'] or '' }}</p>
+
+{% if post['filename'] %}
+<img src="/uploads/{{ post['filename'] }}"
+style="width:100%;border-radius:12px;">
+{% endif %}
+</div>
+{% else %}
+<p>Noch keine Beiträge vorhanden</p>
+{% endfor %}
+
+</div>
+</body>
+</html>
